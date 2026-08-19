@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Biometano São Leopoldo - V1</title>
+  <style>
+    :root{
+      --bg:#06131f;
+      --panel:#0b2033;
+      --panel2:#0e2a42;
+      --line:#173c5a;
+      --text:#eaf6ff;
+      --muted:#8fb1ca;
+      --blue:#38bdf8;
+      --green:#22c55e;
+      --yellow:#facc15;
+      --orange:#fb923c;
+      --red:#ef4444;
+      --purple:#a78bfa;
+      --white:#fff;
+      --shadow:0 18px 45px rgba(0,0,0,.35);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Segoe UI, Arial, sans-serif;
+      background:radial-gradient(circle at top left,#12395a 0,#06131f 38%,#02070d 100%);
+      color:var(--text);
+    }
+    .wrap{max-width:1480px;margin:0 auto;padding:26px}
+    .header{
+      display:flex;gap:20px;align-items:center;justify-content:space-between;
+      padding:24px;border:1px solid rgba(56,189,248,.25);border-radius:var(--radius);
+      background:linear-gradient(135deg,rgba(14,42,66,.96),rgba(6,19,31,.92));box-shadow:var(--shadow)
+    }
+    .brand{display:flex;gap:16px;align-items:center}
+    .logo{
+      width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-weight:900;
+      background:linear-gradient(135deg,var(--blue),var(--green));color:#022032;letter-spacing:-1px
+    }
+    h1{margin:0;font-size:28px;letter-spacing:.4px}
+    .subtitle{color:var(--muted);font-size:14px;margin-top:7px}
+    .statusBox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .pill{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);border-radius:999px;padding:10px 14px;color:var(--muted);font-size:13px}
+    .pill strong{color:var(--text)}
+    .filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0}
+    select,button{
+      background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px;outline:none
+    }
+    button{cursor:pointer;background:linear-gradient(135deg,#0f3d5f,#14537e);font-weight:700}
+    button:hover{filter:brightness(1.1)}
+    .grid{display:grid;gap:18px}
+    .kpis{grid-template-columns:repeat(6,1fr)}
+    .card{
+      background:linear-gradient(180deg,rgba(14,42,66,.94),rgba(9,28,45,.96));
+      border:1px solid rgba(143,177,202,.16);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)
+    }
+    .kpiLabel{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+    .kpiValue{font-size:28px;font-weight:900;margin-top:9px;line-height:1.1}
+    .kpiUnit{font-size:12px;color:var(--muted);margin-top:6px}
+    .trend{margin-top:14px;height:7px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+    .trend span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--green));width:0%}
+    .layout{grid-template-columns:1.2fr .8fr;margin-top:18px}
+    .layout2{grid-template-columns:1fr 1fr;margin-top:18px}
+    .sectionTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}
+    .sectionTitle h2{font-size:17px;margin:0}.hint{font-size:12px;color:var(--muted)}
+    svg{width:100%;height:330px;display:block;overflow:visible}.bigChart svg{height:430px}
+    .legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}
+    .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+    .tableWrap{overflow:auto;max-height:398px;border-radius:14px;border:1px solid rgba(143,177,202,.14)}
+    table{width:100%;border-collapse:collapse;font-size:13px;min-width:880px;background:rgba(3,10,18,.28)}
+    th,td{padding:10px 12px;border-bottom:1px solid rgba(143,177,202,.12);text-align:right;white-space:nowrap}
+    th{position:sticky;top:0;background:#0a2033;color:#bfe8ff;font-size:12px;text-transform:uppercase;z-index:1}
+    td:first-child,th:first-child{text-align:left}.badge{padding:5px 9px;border-radius:999px;background:rgba(56,189,248,.12);color:#bfe8ff;font-size:12px}
+    .footer{color:var(--muted);font-size:12px;margin-top:18px;text-align:center}
+    @media(max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}.layout,.layout2{grid-template-columns:1fr}}
+    @media(max-width:720px){.wrap{padding:14px}.header{align-items:flex-start;flex-direction:column}.kpis{grid-template-columns:1fr}h1{font-size:22px}.kpiValue{font-size:24px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="brand">
+      <div class="logo">SL</div>
+      <div>
+        <h1>Dashboard Biometano São Leopoldo</h1>
+        <div class="subtitle">V1 - Produção, carregamento, qualidade, energia, paradas e Curva S acumulada</div>
+      </div>
+    </div>
+    <div class="statusBox">
+      <div class="pill">Unidade: <strong>São Leopoldo</strong></div>
+      <div class="pill">Base: <strong id="basePeriodo">-</strong></div>
+      <div class="pill">Último dado: <strong id="ultimoDado">-</strong></div>
+    </div>
+  </header>
+
+  <section class="filters">
+    <label for="mes">Mês:</label>
+    <select id="mes"></select>
+    <button onclick="renderDashboard()">Atualizar</button>
+    <button onclick="window.print()">Exportar / Imprimir PDF</button>
+  </section>
+
+  <section class="grid kpis">
+    <div class="card"><div class="kpiLabel">Biometano produzido</div><div class="kpiValue" id="kpiProd">-</div><div class="kpiUnit">Nm³/mês</div><div class="trend"><span id="barProd"></span></div></div>
+    <div class="card"><div class="kpiLabel">Biometano carregado</div><div class="kpiValue" id="kpiCarga">-</div><div class="kpiUnit">Nm³/mês</div><div class="trend"><span id="barCarga"></span></div></div>
+    <div class="card"><div class="kpiLabel">% CH4 no biometano</div><div class="kpiValue" id="kpiCh4Bio">-</div><div class="kpiUnit">Qualidade final</div><div class="trend"><span id="barCh4Bio"></span></div></div>
+    <div class="card"><div class="kpiLabel">Consumo energia</div><div class="kpiValue" id="kpiEnergia">-</div><div class="kpiUnit">kWh/mês</div><div class="trend"><span id="barEnergia"></span></div></div>
+    <div class="card"><div class="kpiLabel">Horas operacionais</div><div class="kpiValue" id="kpiHoras">-</div><div class="kpiUnit">disponibilidade</div><div class="trend"><span id="barHoras"></span></div></div>
+    <div class="card"><div class="kpiLabel">Atingimento Acumulado</div><div class="kpiValue" id="kpiAting">-</div><div class="kpiUnit">Carregado Acum. / QDC Acum.</div><div class="trend"><span id="barAting"></span></div></div>
+  </section>
+
+  <section class="grid layout">
+    <div class="card bigChart">
+      <div class="sectionTitle"><h2>Curva S Acumulada</h2><span class="hint">Real carregado x QDC x QDP</span></div>
+      <div id="chartCurvaS"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--green)"></i>Carregado acumulado</span><span><i class="dot" style="background:var(--blue)"></i>QDC acumulado</span><span><i class="dot" style="background:var(--yellow)"></i>QDP acumulado</span></div>
+    </div>
+    <div class="card">
+      <div class="sectionTitle"><h2>Resumo do mês</h2><span class="hint" id="resumoPeriodo">-</span></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="pill">Produzido total<br><strong id="sumProd">-</strong></div>
+        <div class="pill">Carregado total<br><strong id="sumCarga">-</strong></div>
+        <div class="pill">Média CH4 bio<br><strong id="avgCh4Bio">-</strong></div>
+        <div class="pill">Energia total<br><strong id="sumEnergia">-</strong></div>
+      </div>
+      <div style="height:18px"></div>
+      <div class="sectionTitle"><h2>Paradas / apontamentos</h2><span class="hint">Quantidade de dias</span></div>
+      <div id="chartParadas"></div>
+    </div>
+  </section>
+
+  <section class="grid layout2">
+    <div class="card">
+      <div class="sectionTitle"><h2>Produção diária</h2><span class="hint">Produzido x carregado x capacidade vendida</span></div>
+      <div id="chartProducao"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--green)"></i>Produzido</span><span><i class="dot" style="background:var(--orange)"></i>Carregado</span><span><i class="dot" style="background:var(--blue)"></i>Capacidade vendida</span></div>
+    </div>
+    <div class="card">
+      <div class="sectionTitle"><h2>Qualidade do gás</h2><span class="hint">% CH4, O2 e CO2</span></div>
+      <div id="chartQualidade"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--green)"></i>% CH4</span><span><i class="dot" style="background:var(--blue)"></i>% O2</span><span><i class="dot" style="background:var(--purple)"></i>% CO2</span></div>
+    </div>
+  </section>
+
+  <section class="grid layout2">
+    <div class="card">
+      <div class="sectionTitle"><h2>Energia x produção</h2><span class="hint">Consumo kWh e produzido</span></div>
+      <div id="chartEnergia"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--yellow)"></i>Energia</span><span><i class="dot" style="background:var(--green)"></i>Produzido</span></div>
+    </div>
+    <div class="card">
+      <div class="sectionTitle"><h2>Horas operacionais</h2><span class="hint">Programadas x operacionais</span></div>
+      <div id="chartHoras"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--blue)"></i>Programadas</span><span><i class="dot" style="background:var(--green)"></i>Operacionais</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="sectionTitle"><h2>Base de dados filtrada</h2><span class="hint">Dados operacionais diários</span></div>
+    <div class="tableWrap"><table id="tabela"></table></div>
+  </section>
+
+  <div class="footer">Dashboard HTML V1 - Arquivo único, sem Power BI e sem bibliotecas externas. Para atualizar, substitua ou amplie o array <strong>dados</strong> no código.</div>
+</div>
+
+<script>
+const dados = [
+{data:'2026-06-24', vazaoCH4:878.97, volumeCH4:21124.262785, ch4:55.85, o2:0.23, co2:43.58, capacidadeVendida:24300, produzido:16267, carregado:5342, offspec:0, ch4Bio:98.64, energia:9028.5789021515993, horasProg:24, horasOp:23.7166666667, parada:'Logística (cliente)', qdc:24300, qdp:12000, fcst:23100, pmt:24300, carregadoAcum:5342, qdcAcum:24300, qdpAcum:12000},
+{data:'2026-06-25', vazaoCH4:997.47, volumeCH4:23940.586125, ch4:56.45, o2:0.1, co2:43.78, capacidadeVendida:24300, produzido:18449.85, carregado:12685, offspec:0, ch4Bio:99.34, energia:10240.1135094278, horasProg:24, horasOp:16.6666666667, parada:'Parada não programada (falhas)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:18027, qdcAcum:48600, qdpAcum:36300},
+{data:'2026-06-26', vazaoCH4:543.8, volumeCH4:12216.52774, ch4:28.52, o2:0.18, co2:22.15, capacidadeVendida:24300, produzido:18593.78, carregado:8581, offspec:0, ch4Bio:98.99, energia:10319.9981446639, horasProg:24, horasOp:21.9166666667, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:26608, qdcAcum:72900, qdpAcum:60600},
+{data:'2026-06-27', vazaoCH4:339.21, volumeCH4:12289.20038, ch4:30.92, o2:0.1, co2:23.75, capacidadeVendida:24300, produzido:17389.68, carregado:3894, offspec:0, ch4Bio:98.8, energia:9651.6934876233, horasProg:24, horasOp:24, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:30502, qdcAcum:97200, qdpAcum:84900},
+{data:'2026-06-28', vazaoCH4:936.63, volumeCH4:21593.364905, ch4:50.89, o2:0.14, co2:39.07, capacidadeVendida:24300, produzido:18727.58, carregado:0, offspec:0, ch4Bio:99.21, energia:10394.2603846042, horasProg:24, horasOp:24, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:30502, qdcAcum:121500, qdpAcum:109200},
+{data:'2026-06-29', vazaoCH4:1173.4, volumeCH4:28138.58762, ch4:56.68, o2:0.11, co2:43.4, capacidadeVendida:24300, produzido:21807.73, carregado:5463, offspec:0, ch4Bio:99.29, energia:12103.8182198204, horasProg:24, horasOp:23.9333333333, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:35965, qdcAcum:145800, qdpAcum:133500},
+{data:'2026-06-30', vazaoCH4:1295.49, volumeCH4:31069.454907, ch4:56.59, o2:0.09, co2:43.37, capacidadeVendida:24300, produzido:23912.77, carregado:0, offspec:0, ch4Bio:99.28, energia:13272.166392943, horasProg:24, horasOp:24, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:35965, qdcAcum:170100, qdpAcum:157800},
+{data:'2026-07-01', vazaoCH4:1179.21, volumeCH4:28110.394763, ch4:56.23, o2:0.12, co2:43.15, capacidadeVendida:24300, produzido:21737.5, carregado:5547, offspec:0, ch4Bio:99.26, energia:12064.838869215, horasProg:24, horasOp:21.7, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:5547, qdcAcum:24300, qdpAcum:24300},
+{data:'2026-07-02', vazaoCH4:1102, volumeCH4:26257.093348, ch4:56.26, o2:0.17, co2:42.86, capacidadeVendida:24300, produzido:19125.05, carregado:13916, offspec:0, ch4Bio:98.54, energia:10614.8658592607, horasProg:24, horasOp:18.4166666667, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:19463, qdcAcum:48600, qdpAcum:48600},
+{data:'2026-07-03', vazaoCH4:967.74, volumeCH4:22887.483312, ch4:55.96, o2:0.49, co2:43.03, capacidadeVendida:24300, produzido:16504.25, carregado:16293, offspec:0, ch4Bio:97.78, energia:9160.2583971129, horasProg:24, horasOp:18.6166666667, parada:'Parada não programada (falhas)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:35756, qdcAcum:72900, qdpAcum:72900},
+{data:'2026-07-04', vazaoCH4:1170.17, volumeCH4:28083.31977, ch4:56.65, o2:0.1, co2:43.3, capacidadeVendida:24300, produzido:22591.07, carregado:14512, offspec:0, ch4Bio:98.47, energia:12538.5908882418, horasProg:24, horasOp:23.6833333333, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:50268, qdcAcum:97200, qdpAcum:97200},
+{data:'2026-07-05', vazaoCH4:1184.19, volumeCH4:28422.20688, ch4:56.64, o2:0.08, co2:43.4, capacidadeVendida:24300, produzido:23169.52, carregado:3037, offspec:0, ch4Bio:98.31, energia:12859.6446452929, horasProg:24, horasOp:24, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:53305, qdcAcum:121500, qdpAcum:121500},
+{data:'2026-07-06', vazaoCH4:1028.75, volumeCH4:24677.068128, ch4:56.64, o2:0.11, co2:43.52, capacidadeVendida:24300, produzido:19781.85, carregado:17975, offspec:0, ch4Bio:98.54, energia:10979.4057635414, horasProg:24, horasOp:21.0333333333, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:71280, qdcAcum:145800, qdpAcum:145800},
+{data:'2026-07-07', vazaoCH4:1134.47, volumeCH4:27192.287784, ch4:56.46, o2:0.24, co2:43.46, capacidadeVendida:24300, produzido:21799.55, carregado:14504, offspec:0, ch4Bio:98.25, energia:12099.2781217433, horasProg:24, horasOp:19.3, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:85784, qdcAcum:170100, qdpAcum:170100},
+{data:'2026-07-08', vazaoCH4:872.73, volumeCH4:20941.518848, ch4:56.48, o2:0.23, co2:43.4, capacidadeVendida:24300, produzido:16519.92, carregado:13293, offspec:0, ch4Bio:98.23, energia:9168.9556265588, horasProg:24, horasOp:16.8166666667, parada:'Indisponibilidade de biogás', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:99077, qdcAcum:194400, qdpAcum:194400},
+{data:'2026-07-09', vazaoCH4:1208.49, volumeCH4:29003.1393, ch4:56.67, o2:0.19, co2:43.29, capacidadeVendida:24300, produzido:23741.8, carregado:25592, offspec:0, ch4Bio:97.82, energia:13177.2739029386, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:124669, qdcAcum:218700, qdpAcum:218700},
+{data:'2026-07-10', vazaoCH4:1201.49, volumeCH4:28834.96077, ch4:56.7, o2:0.21, co2:43.49, capacidadeVendida:24300, produzido:23915.3, carregado:25201, offspec:0, ch4Bio:97.42, energia:13273.5706042064, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:149870, qdcAcum:243000, qdpAcum:243000},
+{data:'2026-07-11', vazaoCH4:1190.12, volumeCH4:28563.60591, ch4:56.7, o2:0.12, co2:43.44, capacidadeVendida:24300, produzido:23609.95, carregado:23039, offspec:0, ch4Bio:97.69, energia:13104.0939602173, horasProg:24, horasOp:23.4166666667, parada:'Falta de energia', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:172909, qdcAcum:267300, qdpAcum:267300},
+{data:'2026-07-12', vazaoCH4:1245.92, volumeCH4:29903.056976, ch4:56.81, o2:0.13, co2:43.47, capacidadeVendida:24300, produzido:24637.33, carregado:19137, offspec:0, ch4Bio:97.35, energia:13674.3147380185, horasProg:24, horasOp:24, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:192046, qdcAcum:291600, qdpAcum:291600},
+{data:'2026-07-13', vazaoCH4:1258.04, volumeCH4:30193.78075, ch4:56.75, o2:0.17, co2:43.34, capacidadeVendida:24300, produzido:24703.28, carregado:21225, offspec:0, ch4Bio:97.19, energia:13710.9185849845, horasProg:24, horasOp:24, parada:'Outros - Vazão Reduzida Compressores Alta', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:213271, qdcAcum:315900, qdpAcum:315900},
+{data:'2026-07-14', vazaoCH4:1265.65, volumeCH4:30376.99216, ch4:56.8, o2:0.16, co2:43.43, capacidadeVendida:24300, produzido:24425.28, carregado:23510, offspec:0, ch4Bio:97.39, energia:13556.6218532701, horasProg:24, horasOp:24, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:236781, qdcAcum:340200, qdpAcum:340200},
+{data:'2026-07-15', vazaoCH4:1270.17, volumeCH4:30479.33868, ch4:56.62, o2:0.17, co2:43.3, capacidadeVendida:24300, produzido:24032.85, carregado:24562, offspec:0, ch4Bio:97.33, energia:13338.8137006562, horasProg:24, horasOp:23.0666666667, parada:'Parada não programada (falhas)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:261343, qdcAcum:364500, qdpAcum:364500},
+{data:'2026-07-16', vazaoCH4:1341.77, volumeCH4:32201.471596, ch4:56.63, o2:0.19, co2:43.44, capacidadeVendida:24300, produzido:24888.7, carregado:26181, offspec:0, ch4Bio:97.3, energia:13813.8311748928, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:287524, qdcAcum:388800, qdpAcum:388800},
+{data:'2026-07-17', vazaoCH4:953.19, volumeCH4:22837.633056, ch4:55.84, o2:0.36, co2:43.27, capacidadeVendida:24300, produzido:20291.05, carregado:17601, offspec:0, ch4Bio:97.78, energia:11262.0240937175, horasProg:24, horasOp:20.6666666667, parada:'Indisponibilidade de biogás', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:305125, qdcAcum:413100, qdpAcum:413100},
+{data:'2026-07-18', vazaoCH4:1128.74, volumeCH4:27091.213968, ch4:56.42, o2:0.2, co2:43.71, capacidadeVendida:24300, produzido:25203.93, carregado:26038, offspec:0, ch4Bio:97.54, energia:13988.7914581242, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:331163, qdcAcum:437400, qdpAcum:437400},
+{data:'2026-07-19', vazaoCH4:1174.22, volumeCH4:28180.97115, ch4:56.59, o2:0.15, co2:43.66, capacidadeVendida:24300, produzido:26361.65, carregado:26812, offspec:0, ch4Bio:97.22, energia:14631.3540920824, horasProg:24, horasOp:22.75, parada:'Parada não programada (falhas)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:357975, qdcAcum:461700, qdpAcum:461700},
+{data:'2026-07-20', vazaoCH4:1189.3, volumeCH4:28541.939062, ch4:56.63, o2:0.09, co2:43.61, capacidadeVendida:24300, produzido:26759.25, carregado:21994, offspec:0, ch4Bio:97.23, energia:14852.0317198869, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:379969, qdcAcum:486000, qdpAcum:486000},
+{data:'2026-07-21', vazaoCH4:1168.89, volumeCH4:28031.82795, ch4:56.7, o2:0.04, co2:43.59, capacidadeVendida:24300, produzido:26275.55, carregado:27939, offspec:0, ch4Bio:97.54, energia:14583.5665071881, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:407908, qdcAcum:510300, qdpAcum:510300},
+{data:'2026-07-22', vazaoCH4:1181.9, volumeCH4:28367.463722, ch4:56.74, o2:0.04, co2:43.49, capacidadeVendida:24300, produzido:26252.53, carregado:27948, offspec:0, ch4Bio:97.52, energia:14570.7898497634, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:435856, qdcAcum:534600, qdpAcum:534600},
+{data:'2026-07-23', vazaoCH4:1195.64, volumeCH4:28697.715459, ch4:56.91, o2:0.09, co2:43.34, capacidadeVendida:24300, produzido:26290.3, carregado:27385, offspec:0, ch4Bio:97.46, energia:14591.7531143564, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:463241, qdcAcum:558900, qdpAcum:558900},
+{data:'2026-07-24', vazaoCH4:1205.11, volumeCH4:28899.328755, ch4:56.95, o2:0.06, co2:43.39, capacidadeVendida:24300, produzido:26274.45, carregado:26363, offspec:0, ch4Bio:97.76, energia:14582.9559805519, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:489604, qdcAcum:583200, qdpAcum:583200},
+{data:'2026-07-25', vazaoCH4:768.43, volumeCH4:18383.2726, ch4:55.75, o2:0.14, co2:42.53, capacidadeVendida:24300, produzido:16132.18, carregado:16779, offspec:0, ch4Bio:97.55, energia:8953.7505375123, horasProg:24, horasOp:13.85, parada:'Parada programada', qdc:24300, qdp:18000, fcst:23100, pmt:24300, carregadoAcum:506383, qdcAcum:607500, qdpAcum:601200},
+{data:'2026-07-26', vazaoCH4:1191.05, volumeCH4:28584.477108, ch4:56.87, o2:0.05, co2:43.35, capacidadeVendida:24300, produzido:26030.77, carregado:28294, offspec:0, ch4Bio:98.14, energia:14447.7076798894, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:534677, qdcAcum:631800, qdpAcum:625500},
+{data:'2026-07-27', vazaoCH4:1159.77, volumeCH4:27831.736611, ch4:56.77, o2:0.11, co2:43.42, capacidadeVendida:24300, produzido:25731.72, carregado:26702, offspec:0, ch4Bio:97.78, energia:14281.7276884535, horasProg:24, horasOp:24, parada:'', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:561379, qdcAcum:656100, qdpAcum:649800},
+{data:'2026-07-28', vazaoCH4:1160.39, volumeCH4:27831.136476, ch4:56.76, o2:0.06, co2:43.44, capacidadeVendida:24300, produzido:25696.18, carregado:23184, offspec:0, ch4Bio:97.67, energia:14262.0021278595, horasProg:24, horasOp:24, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:584563, qdcAcum:680400, qdpAcum:674100},
+{data:'2026-07-29', vazaoCH4:1145.23, volumeCH4:27312.389643, ch4:56.49, o2:0.09, co2:43.05, capacidadeVendida:24300, produzido:25166.25, carregado:24684, offspec:0, ch4Bio:97.78, energia:13967.8781457105, horasProg:24, horasOp:23.2666666667, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:609247, qdcAcum:704700, qdpAcum:698400},
+{data:'2026-07-30', vazaoCH4:1058.89, volumeCH4:25366.886082, ch4:56.67, o2:0.31, co2:43.17, capacidadeVendida:24300, produzido:23194.78, carregado:25134, offspec:0, ch4Bio:97.19, energia:12873.6645569587, horasProg:24, horasOp:21, parada:'Parada não programada (falhas)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:634381, qdcAcum:729000, qdpAcum:722700},
+{data:'2026-07-31', vazaoCH4:997.19, volumeCH4:23882.486456, ch4:56.71, o2:0.21, co2:43.2, capacidadeVendida:24300, produzido:21647.23, carregado:9187, offspec:0, ch4Bio:97.45, energia:12014.736833345, horasProg:24, horasOp:24, parada:'Logística (cliente)', qdc:24300, qdp:24300, fcst:23100, pmt:24300, carregadoAcum:643568, qdcAcum:753300, qdpAcum:747000}
+];
+
+const fmt0 = v => (v ?? 0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const fmt1 = v => (v ?? 0).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmt2 = v => (v ?? 0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dmy = s => { const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; };
+const monthKey = s => s.slice(0,7);
+const monthLabel = key => new Date(key+'-01T00:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+const valid = d => d.produzido !== null && !Number.isNaN(d.produzido);
+
+function setupMes(){
+  const meses=[...new Set(dados.map(d=>monthKey(d.data)))];
+  const sel=document.getElementById('mes');
+  sel.innerHTML=meses.map(m=>`<option value="${m}">${monthLabel(m)}</option>`).join('');
+  sel.value=meses[meses.length-1];
+}
+function getFiltro(){return dados.filter(d=>monthKey(d.data)===document.getElementById('mes').value && valid(d));}
+function sum(arr,k){return arr.reduce((a,b)=>a+(+b[k]||0),0)}
+function avg(arr,k){const x=arr.filter(d=>d[k]!==null && d[k]!==undefined);return x.length?sum(x,k)/x.length:0}
+function maxOf(series){return Math.max(1,...series.flat().map(v=>+v||0))*1.12}
+function setBar(id,pct,color){const el=document.getElementById(id);el.style.width=Math.max(0,Math.min(100,pct))+'%'; if(color) el.style.background=color;}
+
+function lineChart(target, arr, series, opt={}){
+  const w=900,h=opt.h||330,m={l:58,r:24,t:24,b:46};
+  const max=maxOf(series.map(s=>arr.map(d=>s.val(d))));
+  const min=opt.min??0;
+  const plotW=w-m.l-m.r, plotH=h-m.t-m.b;
+  const x=(i)=>m.l+(arr.length===1?plotW/2:i*plotW/(arr.length-1));
+  const y=(v)=>m.t+plotH-((v-min)/(max-min))*plotH;
+  let grid='';
+  for(let i=0;i<=4;i++){let gy=m.t+i*plotH/4;let val=max-(max-min)*i/4;grid+=`<line x1="${m.l}" y1="${gy}" x2="${w-m.r}" y2="${gy}" stroke="rgba(143,177,202,.16)"/><text x="${m.l-8}" y="${gy+4}" text-anchor="end" fill="#8fb1ca" font-size="11">${fmt0(val)}</text>`}
+  const labels=arr.map((d,i)=> i%Math.ceil(arr.length/8)===0 || i===arr.length-1 ? `<text x="${x(i)}" y="${h-16}" text-anchor="middle" fill="#8fb1ca" font-size="11">${d.data.slice(8,10)}</text>`:'').join('');
+  const paths=series.map(s=>{
+    const pts=arr.map((d,i)=>`${x(i)},${y(s.val(d))}`).join(' ');
+    const circles=arr.map((d,i)=>`<circle cx="${x(i)}" cy="${y(s.val(d))}" r="3" fill="${s.color}"><title>${dmy(d.data)} - ${s.name}: ${fmt0(s.val(d))}</title></circle>`).join('');
+    return `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${circles}`;
+  }).join('');
+  document.getElementById(target).innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}<line x1="${m.l}" y1="${h-m.b}" x2="${w-m.r}" y2="${h-m.b}" stroke="rgba(143,177,202,.25)"/>${labels}${paths}</svg>`;
+}
+function barLineChart(target, arr, bar, line){
+  const w=900,h=330,m={l:58,r:24,t:24,b:46}; const max=maxOf([arr.map(d=>bar.val(d)),arr.map(d=>line.val(d))]); const plotW=w-m.l-m.r,plotH=h-m.t-m.b;
+  const x=(i)=>m.l+i*plotW/arr.length+plotW/arr.length*.15; const bw=plotW/arr.length*.7; const y=v=>m.t+plotH-(v/max)*plotH;
+  let grid=''; for(let i=0;i<=4;i++){let gy=m.t+i*plotH/4;let val=max*(1-i/4);grid+=`<line x1="${m.l}" y1="${gy}" x2="${w-m.r}" y2="${gy}" stroke="rgba(143,177,202,.16)"/><text x="${m.l-8}" y="${gy+4}" text-anchor="end" fill="#8fb1ca" font-size="11">${fmt0(val)}</text>`}
+  const bars=arr.map((d,i)=>`<rect x="${x(i)}" y="${y(bar.val(d))}" width="${bw}" height="${h-m.b-y(bar.val(d))}" rx="5" fill="${bar.color}" opacity=".80"><title>${dmy(d.data)} - ${bar.name}: ${fmt0(bar.val(d))}</title></rect>`).join('');
+  const pts=arr.map((d,i)=>`${x(i)+bw/2},${y(line.val(d))}`).join(' ');
+  const circles=arr.map((d,i)=>`<circle cx="${x(i)+bw/2}" cy="${y(line.val(d))}" r="3" fill="${line.color}"><title>${dmy(d.data)} - ${line.name}: ${fmt0(line.val(d))}</title></circle>`).join('');
+  const labels=arr.map((d,i)=> i%Math.ceil(arr.length/8)===0 || i===arr.length-1 ? `<text x="${x(i)+bw/2}" y="${h-16}" text-anchor="middle" fill="#8fb1ca" font-size="11">${d.data.slice(8,10)}</text>`:'').join('');
+  document.getElementById(target).innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}<line x1="${m.l}" y1="${h-m.b}" x2="${w-m.r}" y2="${h-m.b}" stroke="rgba(143,177,202,.25)"/>${bars}<polyline points="${pts}" fill="none" stroke="${line.color}" stroke-width="3"/>${circles}${labels}</svg>`;
+}
+function donutChart(target, counts){
+  const entries=Object.entries(counts).filter(([k,v])=>v>0); const total=entries.reduce((a,b)=>a+b[1],0)||1;
+  const colors=['#38bdf8','#22c55e','#facc15','#fb923c','#ef4444','#a78bfa','#94a3b8'];
+  let start=0, segs=''; entries.forEach(([k,v],i)=>{const frac=v/total; const end=start+frac*2*Math.PI; const r=92,cx=160,cy=130;
+    const x1=cx+r*Math.cos(start), y1=cy+r*Math.sin(start), x2=cx+r*Math.cos(end), y2=cy+r*Math.sin(end); const large=frac>.5?1:0;
+    segs+=`<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${colors[i%colors.length]}" opacity=".9"><title>${k}: ${v} dia(s)</title></path>`; start=end;});
+  const legend=entries.map(([k,v],i)=>`<div style="margin:7px 0;color:#8fb1ca"><span class="dot" style="background:${colors[i%colors.length]}"></span>${k}: <strong style="color:#eaf6ff">${v}</strong></div>`).join('') || '<span class="hint">Sem apontamentos no período.</span>';
+  document.getElementById(target).innerHTML=`<div style="display:grid;grid-template-columns:320px 1fr;gap:10px;align-items:center"><svg viewBox="0 0 320 260" style="height:260px"><circle cx="160" cy="130" r="98" fill="rgba(255,255,255,.04)"/>${segs}<circle cx="160" cy="130" r="58" fill="#0b2033"/><text x="160" y="126" fill="#eaf6ff" font-size="30" font-weight="900" text-anchor="middle">${total}</text><text x="160" y="149" fill="#8fb1ca" font-size="12" text-anchor="middle">dias</text></svg><div>${legend}</div></div>`;
+}
+function renderTabela(arr){
+  const rows=arr.map(d=>`<tr><td>${dmy(d.data)}</td><td>${fmt0(d.produzido)}</td><td>${fmt0(d.carregado)}</td><td>${fmt2(d.ch4Bio)}%</td><td>${fmt0(d.energia)}</td><td>${fmt1(d.horasOp)}</td><td><span class="badge">${d.parada || 'Sem apontamento'}</span></td></tr>`).join('');
+  document.getElementById('tabela').innerHTML=`<thead><tr><th>Data</th><th>Produzido</th><th>Carregado</th><th>% CH4 Bio</th><th>Energia</th><th>Horas Op.</th><th>Apontamento</th></tr></thead><tbody>${rows}</tbody>`;
+}
+function renderDashboard(){
+  const arr=getFiltro(); if(!arr.length) return;
+  const last=arr[arr.length-1]; const primeiro=arr[0];
+  document.getElementById('basePeriodo').textContent=`${dmy(primeiro.data)} a ${dmy(last.data)}`;
+  document.getElementById('ultimoDado').textContent=dmy(last.data);
+  document.getElementById('resumoPeriodo').textContent=monthLabel(document.getElementById('mes').value);
+// ==================================================
+// KPI'S MENSAIS
+// ==================================================
+ 
+const produzidoMes = sum(arr,'produzido');
+ 
+const carregadoMes = last.carregadoAcum;
+ 
+const ch4MedioMes = avg(arr,'ch4Bio');
+ 
+const energiaMes = sum(arr,'energia');
+ 
+const disponibilidade =
+(sum(arr,'horasOp') / sum(arr,'horasProg')) * 100;
+ 
+const ating =
+(last.carregadoAcum / last.qdcAcum) * 100;
+ 
+ 
+// ==================================================
+// EXIBIÇÃO DOS KPI'S
+// ==================================================
+ 
+document.getElementById('kpiProd').textContent =
+fmt0(produzidoMes);
+ 
+document.getElementById('kpiCarga').textContent =
+fmt0(carregadoMes);
+ 
+document.getElementById('kpiCh4Bio').textContent =
+fmt2(ch4MedioMes) + '%';
+ 
+document.getElementById('kpiEnergia').textContent =
+fmt0(energiaMes);
+ 
+document.getElementById('kpiHoras').textContent =
+fmt1(disponibilidade) + '%';
+ 
+document.getElementById('kpiAting').textContent =
+fmt1(ating) + '%';
+ 
+ 
+// ==================================================
+// BARRAS DOS KPI'S
+// ==================================================
+ 
+setBar(
+'barProd',
+Math.min(
+100,
+(produzidoMes / last.qdcAcum) * 100
+)
+);
+ 
+setBar(
+'barCarga',
+Math.min(
+100,
+(carregadoMes / last.qdcAcum) * 100
+),
+'linear-gradient(90deg,#fb923c,#facc15)'
+);
+ 
+setBar(
+'barCh4Bio',
+ch4MedioMes
+);
+ 
+setBar(
+'barEnergia',
+Math.min(
+100,
+(energiaMes / 450000) * 100
+),
+'linear-gradient(90deg,#facc15,#fb923c)'
+);
+ 
+setBar(
+'barHoras',
+disponibilidade
+);
+ 
+setBar(
+'barAting',
+ating,
+'linear-gradient(90deg,#fb923c,#22c55e)'
+);
+  document.getElementById('sumProd').textContent=fmt0(sum(arr,'produzido'))+' Nm³';
+  document.getElementById('sumCarga').textContent=fmt0(sum(arr,'carregado'))+' Nm³';
+  document.getElementById('avgCh4Bio').textContent=fmt2(avg(arr,'ch4Bio'))+'%';
+  document.getElementById('sumEnergia').textContent=fmt0(sum(arr,'energia'))+' kWh';
+  lineChart('chartCurvaS',arr,[{name:'Carregado acumulado',color:'#22c55e',val:d=>d.carregadoAcum},{name:'QDC acumulado',color:'#38bdf8',val:d=>d.qdcAcum},{name:'QDP acumulado',color:'#facc15',val:d=>d.qdpAcum}],{h:430});
+  lineChart('chartProducao',arr,[{name:'Produzido',color:'#22c55e',val:d=>d.produzido},{name:'Carregado',color:'#fb923c',val:d=>d.carregado},{name:'Capacidade vendida',color:'#38bdf8',val:d=>d.capacidadeVendida}]);
+  lineChart('chartQualidade',arr,[{name:'% CH4',color:'#22c55e',val:d=>d.ch4},{name:'% O2',color:'#38bdf8',val:d=>d.o2},{name:'% CO2',color:'#a78bfa',val:d=>d.co2}]);
+  barLineChart('chartEnergia',arr,{name:'Energia',color:'#facc15',val:d=>d.energia},{name:'Produzido',color:'#22c55e',val:d=>d.produzido});
+  lineChart('chartHoras',arr,[{name:'Horas programadas',color:'#38bdf8',val:d=>d.horasProg},{name:'Horas operacionais',color:'#22c55e',val:d=>d.horasOp}],{min:0});
+  const counts={}; arr.forEach(d=>{const k=d.parada||'Sem apontamento'; counts[k]=(counts[k]||0)+1;}); donutChart('chartParadas',counts);
+  renderTabela(arr);
+}
+setupMes(); renderDashboard();
+</script>
+</body>
+</html>
